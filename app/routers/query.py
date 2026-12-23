@@ -1,4 +1,8 @@
 import logging
+import os
+from collections import deque
+from threading import Lock
+from time import monotonic
 import sqlite3
 
 from fastapi import APIRouter, HTTPException
@@ -12,6 +16,23 @@ from app.services.llm_service import llm_service
 
 logger = logging.getLogger(__name__)
 
+PUBLIC_DEMO = os.getenv("CRICASK_PUBLIC_DEMO", "").lower() == "true"
+_requests = deque()
+_rate_lock = Lock()
+
+
+def limit_public_requests():
+    if not PUBLIC_DEMO:
+        return
+    now = monotonic()
+    with _rate_lock:
+        while _requests and _requests[0] <= now - 60:
+            _requests.popleft()
+        if len(_requests) >= 20:
+            raise HTTPException(429, "The demo is busy. Please try again in a minute.")
+        _requests.append(now)
+
+
 router = APIRouter(prefix="/api/v1", tags=["Cricket Queries"])
 
 
@@ -23,6 +44,12 @@ def examples():
 
 
 @router.post("/ask", response_model=QueryResponse)
+def diagnostic_question(request: QueryRequest):
+    if PUBLIC_DEMO:
+        raise HTTPException(404, "Not found.")
+    return ask_question(request)
+
+
 def ask_question(request: QueryRequest):
     try:
         if use_sqlite:
@@ -65,6 +92,7 @@ def ask_question(request: QueryRequest):
 
 @router.post("/chat", response_model=ChatResponse)
 def chat(request: QueryRequest):
+    limit_public_requests()
     result = ask_question(request)
     return ChatResponse(answer=result.natural_language_answer)
 
