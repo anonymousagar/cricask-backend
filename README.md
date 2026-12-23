@@ -17,6 +17,16 @@ Those are season totals including extras, playoffs and recorded play in unfinish
 
 **Stack** · Python, FastAPI, SQLite, SQLAlchemy, Gemini, LangChain and a browser interface built with HTML, CSS and JavaScript.
 
+## Deploy on Render
+
+Use [Render Blueprints](https://render.com/docs/infrastructure-as-code) to deploy the portal and API together on a free web service.
+
+1. In the Render dashboard, choose **New → Blueprint** and connect this GitHub repository.
+2. Enter your Gemini key as `GOOGLE_API_KEY` when prompted. Keep it out of Git.
+3. Apply the Blueprint. The build downloads the public Cricsheet archives and creates the SQLite snapshot. The service URL appears in the dashboard when deployment succeeds.
+
+The free service sleeps after inactivity and may take about a minute to wake. The database is rebuilt on each deployment and used read-only. Gemini usage is subject to your API tier. Public demo mode disables diagnostic SQL endpoints and limits chat requests to 20 per minute per service instance.
+
 ## Run locally
 
 You need Python 3.11 or later, Git, curl and a Gemini API key. Run the following in a macOS or Linux terminal.
