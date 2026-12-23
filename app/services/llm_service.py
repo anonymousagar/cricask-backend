@@ -1,3 +1,5 @@
+from functools import cached_property
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from app.config import settings
@@ -13,8 +15,11 @@ def load_schema() -> str:
 
 
 class LLMService:
-    def __init__(self):
-        self.llm = ChatGoogleGenerativeAI(
+    @cached_property
+    def llm(self):
+        if not settings.GOOGLE_API_KEY:
+            raise RuntimeError("Gemini API key is not configured.")
+        return ChatGoogleGenerativeAI(
             model=settings.GEMINI_MODEL,
             google_api_key=settings.GOOGLE_API_KEY,
             timeout=40,
