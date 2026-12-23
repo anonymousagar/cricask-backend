@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cricask
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements.txt && python prepare_data.py
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: CRICASK_PUBLIC_DEMO
+        value: "true"
