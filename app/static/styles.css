@@ -1,0 +1,130 @@
+* { box-sizing:border-box }
+:root { --ink:#103933; --green:#006f54; --line:#dfe5de; --soft:#596e67; font:16px/1.5 "Avenir Next",system-ui,sans-serif; color:var(--ink); background:#fafbf8 }
+body,h1,h2,p { margin:0 }
+button,a,select,textarea { color:inherit; font:inherit }
+button,a,select { cursor:pointer; font-size:14px; font-weight:600; text-decoration:none }
+button { border:none; background:none; display:flex; align-items:center; gap:8px; padding:8px 0 }
+button:hover,a:hover { color:var(--green) }
+:focus-visible { outline:3px solid #d59924; outline-offset:3px }
+[hidden] { display:none!important }
+header { background:white; border-bottom:1px solid var(--line) }
+nav,main { width:min(1120px,91%); margin:auto }
+nav,.line,footer,form { display:flex; align-items:center; gap:24px }
+nav { height:76px }
+svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.brand { margin-right:auto; display:flex; align-items:center; font-weight:800; letter-spacing:-1.4px; font-size:28px }
+.brand span:last-child { color:var(--green) }
+.ball { width:32px; height:32px; background:#db492e; border-radius:50%; margin-right:10px; transform:rotate(38deg); overflow:hidden }
+.ball:after { content:""; display:block; margin:auto; width:4px; height:100%; border-inline:1.5px dashed white; background:#af3826 }
+#history { border:1px solid var(--line); padding:9px 15px; border-radius:22px }
+.hero { margin-top:32px; background:#f9f5e9 url(ground.webp) center / cover; border-radius:24px; aspect-ratio:3; padding:4.3% 5% 0 }
+h1 { font:normal clamp(44px,5.65vw,74px)/1 Georgia,serif; letter-spacing:-.055em }
+em { color:var(--green) }
+.hero p { margin-top:17px; font-size:clamp(14px,1.32vw,17px); color:#365b51 }
+form { width:90%; margin:0 auto; position:relative; min-height:86px; border:1px solid #dae2da; background:white; border-radius:19px; box-shadow:0 7px 24px #173a3012,0 2px 5px #173a3008; padding:14px 15px 14px 25px; gap:16px }
+form:focus-within { border-color:var(--green) }
+.search { color:#647971; width:23px; height:23px }
+textarea { flex:1; min-width:0; border:none; outline:none!important; resize:none; font-size:17px; max-height:145px; padding:0; border-radius:0 }
+textarea::placeholder { color:#73827f }
+.submit { background:var(--green); color:white; border-radius:12px; justify-content:center; font-size:16px; gap:13px; padding:15px 24px }
+.submit:hover { color:white; background:#00533f }
+.submit:disabled { opacity:.65; cursor:wait }
+#starters { margin:42px auto 0; width:90% }
+h2 { font-size:22px; letter-spacing:-.65px; font-weight:650; line-height:1.32 }
+#examples { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:18px }
+.card { background:white; border:1px solid var(--line); border-radius:16px; padding:21px; display:flex; flex-direction:column; align-items:stretch; gap:0; text-align:left; font-size:16px; font-weight:550; line-height:1.45; transition:.15s; box-shadow:0 2px 4px #142e2404 }
+.card:hover { border-color:#6ca490; transform:translateY(-2px) }
+.card span { display:flex; align-items:center; gap:9px; color:var(--tone); font-size:13px; font-weight:650; margin-bottom:15px }
+.card svg:first-child { width:33px; height:33px; padding:7px; border-radius:10px; background:var(--bg) }
+.card svg:last-child { margin-left:auto; color:#73847e }
+.card:nth-child(1) { --tone:#087455; --bg:#dcf4e7 }
+.card:nth-child(2) { --tone:#ad431e; --bg:#ffebe1 }
+.card:nth-child(3) { --tone:#36589d; --bg:#e5edff }
+footer { justify-content:space-between; border-top:1px solid var(--line); padding:22px 0; margin-top:56px; color:var(--soft); font-size:13px }
+footer a { font-size:13px }
+dialog { border:0; border-radius:20px; padding:25px; color:inherit; width:min(92%,510px); max-height:80vh }
+dialog::backdrop { background:#09241f60 }
+dialog p { margin:14px 0 }
+#close { margin-left:auto; font-size:26px }
+#content button { text-align:left; border-top:1px solid var(--line); padding:14px 0; width:100% }
+.views { border-bottom:1px solid var(--line); gap:18px }
+.views button { border-bottom:3px solid transparent }
+.views [aria-pressed=true] { border-color:var(--green); color:var(--green) }
+select { max-width:45%; border:1px solid var(--line); border-radius:8px; padding:5px; background:white }
+.output { overflow:auto; max-height:460px }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:15px; white-space:nowrap; font-variant-numeric:tabular-nums }
+th,td { padding:12px; border-bottom:1px solid #edf0eb }
+th { background:#f4f7f4; position:sticky; top:0; font-size:13px }
+.bar { display:grid; align-items:center; grid-template-columns:30% 1fr auto; gap:12px; margin:15px 0; font-size:14px }
+.bar i { background:#148263; border-radius:3px; height:17px }
+@media(max-width:900px) {
+  .hero { aspect-ratio:auto; height:300px; background-position:60% center }
+  .hero p { max-width:42% }
+  .card { padding:15px; font-size:15px }
+}
+@media(max-width:720px) {
+  nav { height:65px; gap:14px }
+  #history { padding:6px 9px }
+  .brand { font-size:22px }
+  .ball { width:25px; height:25px; margin-right:6px }
+  nav button { font-size:13px; gap:4px }
+  .hero { margin-top:18px; height:270px; background-size:100% 100%,auto 74%; background-position:center,76% bottom; background-repeat:no-repeat; background-image:linear-gradient(#faf5e9 26%,transparent 45%),url(ground.webp); padding:24px 18px; border-radius:18px }
+  h1 { font-size:clamp(32px,7.8vw,44px) }
+  .hero p { display:none }
+  form { width:94%; gap:8px; padding:10px; min-height:68px; margin-top:0; border-radius:14px }
+  .submit { padding:12px; font-size:14px; gap:6px }
+  .search { display:none }
+  textarea { font-size:16px; margin-left:5px; min-height:48px }
+  #starters { width:100%; margin-top:29px }
+  #examples { grid-template-columns:1fr; gap:12px; margin-top:13px }
+  .card span { margin-bottom:8px }
+  .views { gap:12px }
+  h2 { font-size:20px }
+  footer { margin-top:32px }
+}
+#dates { margin:15px auto 0; width:92%; text-align:center; font-size:13px; color:var(--soft) }
+.composer { margin-top:-43px; position:relative }
+#content a { display:block; margin-top:10px; color:var(--green) }
+#content button,.question,.answer,.bar { overflow-wrap:anywhere }
+.talking .hero,.talking #starters,.talking footer { display:none }
+.talking header { position:sticky; top:0; z-index:2 }
+.talking main { display:flex; flex-direction:column; max-width:850px; min-height:calc(100dvh - 77px) }
+.talking .composer { margin-top:auto; position:sticky; bottom:0; padding:20px 0; background:linear-gradient(transparent,#fafbf8 20%) }
+.talking form { width:100%; margin:0; min-height:72px; padding:10px 12px 10px 20px }
+.talking .submit { padding:12px 18px }
+.talking .search { display:none }
+.talking #dates { width:100%; margin-top:10px; font-size:12px }
+#reset { color:var(--green) }
+#thread { padding-inline:3px }
+article { padding:36px 0 20px }
+.question { max-width:83%; margin:0 0 30px auto; background:#e6f1e9; padding:14px 20px; border-radius:20px 20px 4px 20px; font-size:17px; white-space:pre-wrap }
+.author { display:flex; align-items:center; gap:0; font-weight:750; font-size:16px }
+.author .ball { height:22px; width:22px; margin-right:9px }
+.answer { line-height:1.65; font-size:18px; white-space:pre-line; margin:10px 0; scroll-margin:100px 0 185px }
+.pending { color:var(--soft) }
+.comparison { margin-top:16px; font-size:14px }
+.comparison summary { cursor:pointer; width:fit-content; color:var(--green); font-weight:600; padding:4px 0 }
+.comparison[open] { background:white; padding:14px 20px; border-radius:15px; border:1px solid var(--line) }
+.views select { margin-left:auto }
+.output { margin-top:8px }
+@media(max-width:720px) {
+  .composer { margin-top:-31px }
+  .talking main { min-height:calc(100dvh - 66px) }
+  .talking .composer { padding:15px 0 9px }
+  .talking nav { gap:12px }
+  .talking form { padding:9px }
+  .talking .submit { padding:12px }
+  .talking #dates { font-size:11px }
+  .talking #coverage svg,.talking #history svg { display:none }
+  .talking #history { border:0; padding:0 }
+  .question { max-width:95%; font-size:16px; padding:12px 15px; margin-bottom:22px }
+  article { padding:25px 0 12px }
+  .answer { font-size:16px }
+  .comparison[open] { padding:10px }
+}
+@media(max-width:410px) {
+  .talking nav { gap:8px }
+  .talking .brand { font-size:18px }
+  .talking .brand .ball { display:none }
+  .talking nav button { font-size:12px }
+}

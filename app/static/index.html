@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CricAsk · Cricket statistics</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="/" aria-label="CricAsk home"><span class="ball"></span>Cric<span>Ask</span></a>
+    <button id="reset" hidden>＋ New chat</button>
+    <button id="coverage"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>Coverage</button>
+    <button id="history"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7M12 7v5l3 2"/></svg>History</button>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>Ask anything<br>about <em>cricket.</em></h1>
+    <p id="subtitle">Explore cricket scorecards in plain English.</p>
+  </section>
+  <section id="thread" aria-label="Conversation" aria-live="polite"></section>
+  <div class="composer">
+  <form>
+    <svg class="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <textarea aria-label="Cricket question" rows="1" maxlength="3000" required placeholder="Ask a cricket question…"></textarea>
+    <button class="submit">Ask <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </form>
+  <div id="dates"></div>
+  </div>
+  <section id="starters" hidden>
+    <h2>Try a question</h2>
+    <div id="examples"></div>
+  </section>
+  <footer><span id="credit">CricAsk</span></footer>
+</main>
+<dialog aria-labelledby="title">
+  <div class="line"><h2 id="title"></h2><button id="close" aria-label="Close">×</button></div>
+  <div id="content"></div>
+</dialog>
+</body>
+</html>

@@ -1,26 +1,96 @@
+import logging
+import sqlite3
+
 from fastapi import APIRouter, HTTPException
-from app.schemas import QueryRequest, QueryResponse
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.database import coverage_dates, execute_sql, has_scorecards, use_sqlite
+from app.services.agent import analyze
+from app.examples import EXAMPLES, run_example
+from app.schemas import ChatResponse, QueryRequest, QueryResponse
 from app.services.llm_service import llm_service
-from app.database import execute_sql
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Cricket Queries"])
+
+
+@router.get("/examples")
+def examples():
+    if not use_sqlite:
+        return []
+    return [{"category": item["category"], "question": item["question"]} for item in EXAMPLES]
+
 
 @router.post("/ask", response_model=QueryResponse)
 def ask_question(request: QueryRequest):
     try:
-        # 1. Generate SQL via Gemini
+        if use_sqlite:
+            for example in (EXAMPLES if has_scorecards() else []):
+                if request.question.strip() == example["question"]:
+                    return run_example(example)
+            return analyze(request.question, request.history)
         sql_query = llm_service.generate_sql(request.question)
-        
-        # 2. Run query against Database
-        raw_data = execute_sql(sql_query)
-        
-        # 3. Formulate natural language answer
-        answer = llm_service.generate_natural_answer(request.question, sql_query, raw_data)
+    except HTTPException:
+        raise
+    except sqlite3.Error as exc:
+        raise HTTPException(503, "The cricket database is unavailable.") from exc
+    except Exception as exc:
+        logger.warning("Analysis failed (%s)", type(exc).__name__)
+        raise HTTPException(502, "The analysis could not finish. Please try again.") from exc
 
-        return QueryResponse(
-            natural_language_answer=answer,
-            sql_executed=sql_query,
-            raw_data=raw_data
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    if sql_query.strip().upper().rstrip(";") == "UNSUPPORTED":
+        raise HTTPException(422, "This question is outside the available scorecard data. Try a match or tournament total.")
+
+    try:
+        raw_data = execute_sql(sql_query)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except (sqlite3.Error, SQLAlchemyError) as exc:
+        raise HTTPException(502, "The database could not run the generated query.") from exc
+
+    answer = "No matching records were found."
+    if raw_data:
+        try:
+            answer = llm_service.generate_natural_answer(request.question, sql_query, raw_data)
+        except Exception as exc:
+            raise HTTPException(502, "Gemini could not summarize the results.") from exc
+
+    return QueryResponse(
+        natural_language_answer=answer,
+        sql_executed=sql_query,
+        raw_data=raw_data
+    )
+
+
+@router.post("/chat", response_model=ChatResponse)
+def chat(request: QueryRequest):
+    result = ask_question(request)
+    return ChatResponse(answer=result.natural_language_answer)
+
+
+@router.get("/coverage")
+def coverage():
+    if not use_sqlite:
+        return {"source": "PostgreSQL"}
+    try:
+        dates = coverage_dates()
+        if not has_scorecards():
+            stats = execute_sql("""SELECT COUNT(DISTINCT cricsheet_id) AS matches,
+                                   MAX(start_date) AS latest FROM match_innings""")[0]
+            return {"source": "Cricsheet", **stats, "entries_latest": dates.get("entries"),
+                    "deliveries": dates.get("deliveries", {})}
+        counts = execute_sql("""
+            SELECT (SELECT COUNT(*) FROM matches) AS matches,
+                   (SELECT COUNT(*) FROM players) AS players,
+                   (SELECT COUNT(*) FROM venues) AS venues,
+                   (SELECT MAX(start_date) FROM matches) AS latest
+        """)[0]
+    except sqlite3.Error as exc:
+        raise HTTPException(503, "The cricket database is unavailable.") from exc
+    return {
+        "source": "OpenCricket",
+        "entries_latest": dates.get("entries"),
+        "deliveries": dates.get("deliveries", {}),
+        **counts,
+    }

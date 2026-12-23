@@ -1,27 +1,27 @@
 # CricAsk
 
-CricAsk is a conversational cricket analytics project. Ask a question in plain English about historical scorecards, players, or matches and get a short answer grounded in recorded data.
+CricAsk is a conversational cricket statistics portal. Ask a question about a player, team or match in plain English. The Cricket Knowledge Agent looks up the evidence, combines results when necessary and replies in a few sentences. You can follow up with “What about 2024?” in the same conversation.
 
-> **Project status.** This repository contains the API prototype. The browser chat and multi-step Cricket Knowledge Agent are in local development.
+> **Which teams scored the most and fewest first-over runs in IPL 2025?**
+>
+> Punjab Kings scored the most with 159 runs across 18 innings. Kolkata Knight Riders scored the fewest with 81 across 13 innings.
 
-## How the API works
+Those are season totals including extras, playoffs and recorded play in unfinished matches. Super Overs are excluded. The Coverage panel shows the dates available for each competition.
 
-1. FastAPI accepts a question at `POST /api/v1/ask`.
-2. Gemini uses the cricket schema guide to translate the question into PostgreSQL.
-3. The backend runs the query and asks Gemini to summarize the returned rows. The API returns the answer, the SQL, and the underlying rows.
+## How the agent works
 
-**Stack** · Python, FastAPI, Gemini, LangChain, SQLAlchemy, PostgreSQL
+- **Understand the question.** Identify the competition, time period, metric and comparison. Recent turns help resolve references to a player or season.
+- **Retrieve the evidence.** Common IPL over comparisons run directly against delivery records. For open-ended questions, Gemini can request up to eight read-only SQL queries in three batches. One lookup can identify a player and the next can compare that player's seasons.
+- **Apply cricket definitions.** Lower-order analysis counts batters who first came in after five wickets fell. A batter who was already at the crease stays excluded. Team averages use innings in which a qualifying batter appeared.
+- **Answer in context.** The portal returns a natural-language answer with relevant totals, units and sample sizes. SQL and intermediate results stay on the server during chat.
 
-## What I'm building next
+**Stack** · Python, FastAPI, SQLite, SQLAlchemy, Gemini, LangChain and a browser interface built with HTML, CSS and JavaScript.
 
-The Cricket Knowledge Agent is designed to identify the facts a question needs, check data coverage, run one or more read-only queries, and use intermediate results to decide what to look up next. The chat presents the answer in a few sentences, with an optional comparison table or chart and visible dataset coverage dates.
+## Run locally
 
-- **Compare seasons.** Which IPL teams scored the most and fewest first-over runs in 2024 and 2025?
-- **Apply cricket-specific rules.** Which teams averaged the fewest lower-order runs across T20Is, Tests, and ODIs? Count only batters who first came in after the fifth wicket fell.
+You need Python 3.11 or later, Git, curl and a Gemini API key. Run the following in a macOS or Linux terminal.
 
-These examples use ball-by-ball records in the local prototype. The published API requires a populated PostgreSQL database. Results depend on the coverage of that database.
-
-## Run the API locally
+### 1. Install the backend
 
 ```bash
 git clone https://github.com/anonymousagar/cricask-backend.git
@@ -31,19 +31,46 @@ source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file in the repository root with a Gemini API key and a connection URL for a PostgreSQL database populated with cricket data. See the [schema guide](data/db_schema.md) for the expected tables and fields.
+### 2. Build the cricket database
+
+Download the four public archives and import them from the repository root. Keep the ZIP files compressed. This creates a local SQLite database at `data/entries.db` with Test, ODI, T20I and IPL records. Repeating the import updates the snapshot. [Cricsheet downloads](https://cricsheet.org/downloads/) · [Data licence and attribution](https://cricsheet.org/licensing/)
+
+```bash
+mkdir -p ../cricask-archives
+for format in tests odis t20s ipl; do
+  curl -fL --retry 3 "https://cricsheet.org/downloads/${format}_json.zip" \
+    -o "../cricask-archives/${format}_json.zip" || break
+done
+
+python build_entries.py ../cricask-archives/tests_json.zip \
+  ../cricask-archives/odis_json.zip ../cricask-archives/t20s_json.zip \
+  ../cricask-archives/ipl_json.zip
+```
+
+Cricsheet coverage varies by competition and season. The public import supports team scoring, over comparisons and batting entry analysis. Queries that need scorecard-only fields, such as the dismissal type used to credit a bowler with a wicket, require the additional scorecard data. For additional OpenCricket scorecard analysis, users with source access can extract `db/cricket_data.db.xz` to `data/cricket_data.db`. [OpenCricket scorecard database](https://github.com/opencricket/cricdb/tree/main/db)
+
+### 3. Start the portal
+
+Create a file named `.env` in the repository root and enter your key. Leave `DATABASE_URL` unset for local SQLite. You can set `GEMINI_MODEL` to a compatible model available to your key. [Google AI Studio](https://aistudio.google.com/apikey)
 
 ```dotenv
-GOOGLE_API_KEY=your_google_api_key
-DATABASE_URL=postgresql://user:password@localhost:5432/cricket
+GOOGLE_API_KEY=your_gemini_api_key
 ```
 
 ```bash
 python -m uvicorn app.main:app --port 8000
 ```
 
-Open the [interactive API docs](http://127.0.0.1:8000/docs) and try **POST /api/v1/ask** with a question covered by your data.
+Open [CricAsk on localhost](http://127.0.0.1:8000/). Start with the first-over question above, then ask “Which team had the highest average instead?” A different team can lead because teams bat in different numbers of innings.
 
-```json
-{"question":"Who scored the most ODI career runs in the dataset?"}
+## API
+
+The portal uses `POST /api/v1/chat`. Send a `question` and, for follow-ups, an optional `history` of up to five question-and-answer pairs. The successful response contains a single `answer` field.
+
+```bash
+curl http://127.0.0.1:8000/api/v1/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Which teams scored the most and fewest first-over runs in IPL 2025?"}'
 ```
+
+Developers can inspect dataset coverage at `GET /api/v1/coverage` or use `POST /api/v1/ask` for a diagnostic response with SQL and matching rows. [Interactive API documentation](http://127.0.0.1:8000/docs)

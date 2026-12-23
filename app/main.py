@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from app.routers import query
 
 app = FastAPI(
@@ -7,9 +11,18 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Register routes
 app.include_router(query.router)
+assets = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=assets), name="static")
 
-@app.get("/", tags=["Health Check"])
-def read_root():
+
+@app.get("/", include_in_schema=False)
+def read_root(request: Request):
+    if "text/html" in request.headers.get("accept", ""):
+        return FileResponse(assets / "index.html", headers={"Vary": "Accept"})
+    return health()
+
+
+@app.get("/health", tags=["Health Check"])
+def health():
     return {"status": "ok", "message": "CricAsk Backend Service is Running"}
